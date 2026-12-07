@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+# Launch preview: change to Allow only after contact and legal review.
