@@ -51,7 +51,13 @@ def load_model(tmp):
     url=candidates[-1]["links"][0]
     archive=Path(tmp)/"model.argosmodel"
     print("Downloading translation model",url,flush=True)
-    urllib.request.urlretrieve(url,archive)
+    for model_url in [url,"https://data.argosopentech.com/argospm/v1/translate-de_en-1_3.argosmodel","https://data.argosopentech.com/argospm/v1/translate-de_en-1_0.argosmodel"]:
+        try:
+            urllib.request.urlretrieve(model_url,archive)
+            if zipfile.is_zipfile(archive):break
+        except Exception as exc:
+            print("Model mirror unavailable:",str(exc),flush=True)
+    else:raise RuntimeError("No accessible official model mirror")
     with zipfile.ZipFile(archive) as z:
         for n in z.namelist():
             assert not Path(n).is_absolute() and ".." not in Path(n).parts
