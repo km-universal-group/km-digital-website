@@ -1,0 +1,36 @@
+name: Generate English website
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'i18n/translate_site.py'
+      - 'i18n/extra_overrides.json'
+      - 'i18n/demo_strings.json'
+      - '.github/workflows/english-website.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: english-website-generation
+  cancel-in-progress: true
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline translation runtime
+        run: pip install beautifulsoup4 ctranslate2 sentencepiece
+      - name: Translate and validate static pages
+        run: python -u i18n/translate_site.py
+      - name: Publish validated language versions
+        run: |
+          git config user.name "KM Digital Website Automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html anfrage-erhalten leistungen demo-projekte fallstudien live-demos en sitemap.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish English translations and page-level language switches"
+          git push origin HEAD:main
